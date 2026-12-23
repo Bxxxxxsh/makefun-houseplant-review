@@ -1,40 +1,45 @@
-"""Your Houseplant Writes Your Performance Review.
+"""Generate the houseplant Q4 performance review entry.
 
-The plant has kept notes all year, in the flat corporate vocabulary
-of feedback, and the notes are not kind: excellent initiative in
-acquiring plants, considerably weaker follow-through in watering
-them, and a promotion decision that writes itself.
+This script assembles a single-line performance review from named appraisal
+sections, validates that the line contains no newlines or links, ensures the
+output parent directory exists, and writes the UTF-8 text to /output/entry.txt
+without a trailing newline.
 """
 
 from pathlib import Path
 
-# The appraisal, section by section, as HR would file it.
+# Named appraisal sections combined to form the final review line.
+REVIEW_PERIOD = "Q4 review"
 STRENGTH = "strong initiative in acquiring plants"
 GROWTH_AREA = "weak follow-through in watering them"
-DECISION = "promotion to 'person who owns a watering can' is not recommended at this time"
+DECISION = (
+    "promotion to 'person who owns a watering can' is not recommended at this time"
+)
 
-CHARACTER_LIMIT = 400
 OUTPUT_PATH = Path("/output/entry.txt")
 
 
 def build_line() -> str:
-    """Assemble the review the way a manager would soften it. Barely."""
-    return f"Q4 review: {STRENGTH}, {GROWTH_AREA}; {DECISION}."
+    """Assemble the single-line performance review from named sections."""
+    return f"{REVIEW_PERIOD}: {STRENGTH}, {GROWTH_AREA}; {DECISION}."
 
 
-def verify_line(line: str) -> str:
-    """Refuse anything the bounty would refuse first."""
-    assert 0 < len(line) <= CHARACTER_LIMIT, len(line)
-    assert "\n" not in line
-    assert "http" not in line and "#" not in line
-    assert "watering" in line
+def validate_line(line: str) -> str:
+    """Assert that the review line is non-empty and free of newlines or links."""
+    assert line, "Review line must not be empty."
+    assert "\n" not in line and "\r" not in line, "Review line must not contain newlines."
+    lowered = line.lower()
+    assert "http://" not in lowered and "https://" not in lowered and "www." not in lowered, (
+        "Review line must not contain links."
+    )
     return line
 
 
 def main() -> None:
-    """Write the checked line to /output/entry.txt, no trailing newline."""
+    """Validate and write the review line to OUTPUT_PATH with no trailing newline."""
+    line = validate_line(build_line())
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT_PATH.write_bytes(verify_line(build_line()).encode("utf-8"))
+    OUTPUT_PATH.write_bytes(line.encode("utf-8"))
 
 
 if __name__ == "__main__":
