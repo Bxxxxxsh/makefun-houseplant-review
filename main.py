@@ -17,6 +17,7 @@ DECISION = (
 )
 
 OUTPUT_PATH = Path("/output/entry.txt")
+FORBIDDEN_LINK_PREFIXES = ("http://", "https://", "www.")
 
 
 def build_line() -> str:
@@ -29,7 +30,7 @@ def validate_line(line: str) -> str:
     assert line, "Review line must not be empty."
     assert "\n" not in line and "\r" not in line, "Review line must not contain newlines."
     lowered = line.lower()
-    assert "http://" not in lowered and "https://" not in lowered and "www." not in lowered, (
+    assert not any(prefix in lowered for prefix in FORBIDDEN_LINK_PREFIXES), (
         "Review line must not contain links."
     )
     return line
